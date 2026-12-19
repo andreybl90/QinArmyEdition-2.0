@@ -7,6 +7,7 @@ import android.os.Handler;
 import android.view.MotionEvent;
 import android.text.TextUtils;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -100,10 +101,34 @@ public class AppsActivity extends AppCompatActivity {
                     longPressTriggered[0] = false;
                     longPressHandler.removeCallbacks(longPressTask);
                     longPressHandler.postDelayed(longPressTask, 3000);
-                } else if (event.getAction() == MotionEvent.ACTION_UP || event.getAction() == MotionEvent.ACTION_CANCEL) {
+                } else if (event.getAction() == MotionEvent.ACTION_UP) {
                     longPressHandler.removeCallbacks(longPressTask);
+                } else if (event.getAction() == MotionEvent.ACTION_CANCEL) {
+                    longPressHandler.removeCallbacks(longPressTask);
+                    longPressTriggered[0] = false;
                 }
                 return false;
+            });
+            final boolean[] keyLongTriggered = {false};
+            row.setOnKeyListener((v, keyCode, event) -> {
+                if (keyCode != KeyEvent.KEYCODE_DPAD_CENTER && keyCode != KeyEvent.KEYCODE_ENTER && keyCode != KeyEvent.KEYCODE_NUMPAD_ENTER) {
+                    return false;
+                }
+                if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
+                    keyLongTriggered[0] = false;
+                    longPressHandler.removeCallbacks(longPressTask);
+                    longPressHandler.postDelayed(() -> {
+                        keyLongTriggered[0] = true;
+                        longAction.run();
+                    }, 3000);
+                    return true;
+                }
+                if (event.getAction() == KeyEvent.ACTION_UP) {
+                    longPressHandler.removeCallbacksAndMessages(null);
+                    if (!keyLongTriggered[0]) action.run();
+                    return true;
+                }
+                return true;
             });
         }
         row.setOnFocusChangeListener((v, hasFocus) -> v.setBackgroundColor(hasFocus ? Color.parseColor("#66FFFFFF") : Color.parseColor("#33FFFFFF")));
