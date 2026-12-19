@@ -43,6 +43,14 @@
             android:fontFamily="sans-serif"
             android:layout_marginEnd="8dp" />
             
+        <View
+            android:id="@+id/txt_vpn_dot"
+            android:layout_width="7dp"
+            android:layout_height="7dp"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/vpn_dot"
+            android:visibility="gone" />
+
         <TextView
             android:id="@+id/txt_battery"
             android:layout_width="wrap_content"
