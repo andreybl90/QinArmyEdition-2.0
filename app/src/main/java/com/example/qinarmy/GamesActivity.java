@@ -136,7 +136,7 @@ public class GamesActivity extends Activity {
                 invalidate();return true;
             }return true;
         }
-        private void move(int d){if(over){if(game==1)startSnake();else start2048();return;}if(game==1){if(d==0&&dx!=-1){dx=1;dy=0;}if(d==1&&dx!=1){dx=-1;dy=0;}if(d==2&&dy!=-1){dx=0;dy=1;}if(d==3&&dy!=1){dx=0;dy=-1;}}else slide(d);invalidate();}
+        private void move(int d){if(over){if(game==1)startSnake();else start2048();return;}if(game==1){if(d==0&&dx!=-1){dx=1;dy=0;}if(d==1&&dx!=1){dx=-1;dy=0;}if(d==2&&dy!=-1){dx=0;dy=1;}if(d==3&&dy!=1){dx=0;dy=-1;}}else slide(d==0?1:d==1?0:d==2?3:2);invalidate();}
         @Override public boolean onKeyDown(int key,KeyEvent e){
             if(key==KeyEvent.KEYCODE_BACK){handler.removeCallbacks(tick);if(game!=0){game=0;over=false;invalidate();}else finish();return true;}
             if(game==0){if(key==KeyEvent.KEYCODE_1||key==KeyEvent.KEYCODE_DPAD_LEFT){startSnake();return true;}if(key==KeyEvent.KEYCODE_2||key==KeyEvent.KEYCODE_DPAD_RIGHT){start2048();return true;}}
