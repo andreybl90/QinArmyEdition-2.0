@@ -43,6 +43,7 @@ public class LockScreenActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_lock);
+        WallpaperHelper.apply(this, R.id.lock_root);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN,
                 WindowManager.LayoutParams.FLAG_FULLSCREEN);
@@ -170,6 +171,7 @@ public class LockScreenActivity extends AppCompatActivity {
 
     @Override protected void onResume() {
         super.onResume();
+        WallpaperHelper.apply(this, R.id.lock_root);
         startSignalMonitoring();
         startVpnMonitoring();
         handler.post(clockRunnable);
