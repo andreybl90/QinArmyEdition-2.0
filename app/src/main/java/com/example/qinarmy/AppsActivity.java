@@ -3,6 +3,8 @@ package com.example.qinarmy;
 import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.os.Handler;
+import android.view.MotionEvent;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.ViewGroup;
@@ -39,10 +41,11 @@ public class AppsActivity extends AppCompatActivity {
             Intent i = new Intent(Intent.ACTION_GET_CONTENT); i.setType("*/*"); 
             try { startActivity(i); } catch (Exception e) {} 
         });
-        addStyledButton(layout, "Календарь", R.drawable.ic_menu_kalendar, () -> { 
-            Intent i = new Intent(Intent.ACTION_MAIN); i.addCategory(Intent.CATEGORY_APP_CALENDAR); 
-            try { startActivity(i); } catch (Exception e) {} 
-        });
+        addStyledButton(layout, "Календарь", R.drawable.ic_menu_kalendar, () -> {
+            Intent i = new Intent(Intent.ACTION_MAIN);
+            i.addCategory(Intent.CATEGORY_APP_CALENDAR);
+            try { startActivity(i); } catch (Exception e) {}
+        }, () -> startActivity(new Intent(this, AllAppsActivity.class)));
         addStyledButton(layout, "Управление системами", R.drawable.ic_menu_upavlenie_sistemami, () -> 
             startActivity(new Intent(this, AllAppsActivity.class))
         );
@@ -51,6 +54,10 @@ public class AppsActivity extends AppCompatActivity {
     }
 
     private void addStyledButton(LinearLayout parent, String text, int iconRes, Runnable action) {
+        addStyledButton(parent, text, iconRes, action, null);
+    }
+
+    private void addStyledButton(LinearLayout parent, String text, int iconRes, Runnable action, Runnable longAction) {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
@@ -74,7 +81,31 @@ public class AppsActivity extends AppCompatActivity {
         txt.setPadding(16, 0, 0, 0);
         row.addView(txt);
 
-        row.setOnClickListener(v -> action.run());
+        final boolean[] longPressTriggered = {false};
+        final Handler longPressHandler = new Handler();
+        final Runnable longPressTask = () -> {
+            longPressTriggered[0] = true;
+            if (longAction != null) longAction.run();
+        };
+        row.setOnClickListener(v -> {
+            if (longPressTriggered[0]) {
+                longPressTriggered[0] = false;
+                return;
+            }
+            action.run();
+        });
+        if (longAction != null) {
+            row.setOnTouchListener((v, event) -> {
+                if (event.getAction() == MotionEvent.ACTION_DOWN) {
+                    longPressTriggered[0] = false;
+                    longPressHandler.removeCallbacks(longPressTask);
+                    longPressHandler.postDelayed(longPressTask, 3000);
+                } else if (event.getAction() == MotionEvent.ACTION_UP || event.getAction() == MotionEvent.ACTION_CANCEL) {
+                    longPressHandler.removeCallbacks(longPressTask);
+                }
+                return false;
+            });
+        }
         row.setOnFocusChangeListener((v, hasFocus) -> v.setBackgroundColor(hasFocus ? Color.parseColor("#66FFFFFF") : Color.parseColor("#33FFFFFF")));
         
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 72);
