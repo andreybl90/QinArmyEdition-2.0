@@ -44,7 +44,7 @@ public class GamesActivity extends Activity {
 
         ArcadeView(Context c) {
             super(c); setFocusable(true);
-            prefs=c.getSharedPreferences("arcade_scores",MODE_PRIVATE);
+            prefs=c.getSharedPreferences("arcade_scores",Context.MODE_PRIVATE);
             bestSnake=prefs.getInt("snake_best",0);
             best2048=prefs.getInt("2048_best",0);
         }
