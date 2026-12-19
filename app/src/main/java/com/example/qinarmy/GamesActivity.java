@@ -28,7 +28,7 @@ public class GamesActivity extends Activity {
         private final Paint p = new Paint(3);
         private final Handler handler = new Handler();
         private final Random random = new Random();
-        private final SharedPreferences prefs;
+        private final SharedPreferences prefs;\n        private final Activity hostActivity;
         private int game = 0; // 0 menu, 1 snake, 2 2048
         private int score = 0, bestSnake, best2048;
         private final List<int[]> snake = new ArrayList<>();
@@ -43,7 +43,7 @@ public class GamesActivity extends Activity {
         };
 
         ArcadeView(Context c) {
-            super(c); setFocusable(true);
+            super(c); hostActivity = (Activity) c; setFocusable(true);
             prefs=c.getSharedPreferences("arcade_scores",Context.MODE_PRIVATE);
             bestSnake=prefs.getInt("snake_best",0);
             best2048=prefs.getInt("2048_best",0);
@@ -138,7 +138,7 @@ public class GamesActivity extends Activity {
         }
         private void move(int d){if(over){if(game==1)startSnake();else start2048();return;}if(game==1){if(d==0&&dx!=-1){dx=1;dy=0;}if(d==1&&dx!=1){dx=-1;dy=0;}if(d==2&&dy!=-1){dx=0;dy=1;}if(d==3&&dy!=1){dx=0;dy=-1;}}else slide(d==0?1:d==1?0:d==2?3:2);invalidate();}
         @Override public boolean onKeyDown(int key,KeyEvent e){
-            if(key==KeyEvent.KEYCODE_BACK){handler.removeCallbacks(tick);if(game!=0){game=0;over=false;invalidate();}else finish();return true;}
+            if(key==KeyEvent.KEYCODE_BACK){handler.removeCallbacks(tick);if(game!=0){game=0;over=false;invalidate();}else hostActivity.finish();return true;}
             if(game==0){if(key==KeyEvent.KEYCODE_1||key==KeyEvent.KEYCODE_DPAD_LEFT){startSnake();return true;}if(key==KeyEvent.KEYCODE_2||key==KeyEvent.KEYCODE_DPAD_RIGHT){start2048();return true;}}
             int d=key==KeyEvent.KEYCODE_DPAD_RIGHT||key==KeyEvent.KEYCODE_6?0:key==KeyEvent.KEYCODE_DPAD_LEFT||key==KeyEvent.KEYCODE_4?1:key==KeyEvent.KEYCODE_DPAD_DOWN||key==KeyEvent.KEYCODE_8?2:key==KeyEvent.KEYCODE_DPAD_UP||key==KeyEvent.KEYCODE_2?3:-1;
             if(d>=0){move(d);return true;}if(key==KeyEvent.KEYCODE_ENTER||key==KeyEvent.KEYCODE_DPAD_CENTER){if(over){if(game==1)startSnake();else start2048();}return true;}return true;
