@@ -17,6 +17,13 @@
         android:padding="8dp" />
 
     <Button
+        android:id="@+id/btn_wallpaper"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="Выбрать обои" />
+
+    <Button
         android:id="@+id/btn_exit_launcher"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
