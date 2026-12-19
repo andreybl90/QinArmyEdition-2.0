@@ -8,6 +8,13 @@ import android.os.Handler;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
+import android.telephony.TelephonyManager;
+import android.telephony.PhoneStateListener;
+import android.telephony.SignalStrength;
+import android.content.pm.PackageManager;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
@@ -19,6 +26,10 @@ public class LockScreenActivity extends AppCompatActivity {
     private TextView timeView, dateView, batteryView;
     private final Handler handler = new Handler();
     private Runnable clockRunnable;
+    private TelephonyManager signalTelephonyManager;
+    private PhoneStateListener signalListener;
+    private int signalLevel = 0;
+    private static final int REQUEST_PHONE_STATE = 411;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -63,14 +74,64 @@ public class LockScreenActivity extends AppCompatActivity {
         finish();
     }
 
+    private void startSignalMonitoring() {
+        if (checkSelfPermission(android.Manifest.permission.READ_PHONE_STATE) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{android.Manifest.permission.READ_PHONE_STATE}, REQUEST_PHONE_STATE);
+            return;
+        }
+        try {
+            signalTelephonyManager = (TelephonyManager) getSystemService(TELEPHONY_SERVICE);
+            if (signalTelephonyManager == null) return;
+            signalListener = new PhoneStateListener() {
+                @Override public void onSignalStrengthsChanged(SignalStrength strength) {
+                    super.onSignalStrengthsChanged(strength);
+                    signalLevel = strength.getLevel();
+                    updateSignalBars();
+                }
+            };
+            signalTelephonyManager.listen(signalListener, PhoneStateListener.LISTEN_SIGNAL_STRENGTHS);
+            if (android.os.Build.VERSION.SDK_INT >= 29 && signalTelephonyManager.getSignalStrength() != null) {
+                signalLevel = signalTelephonyManager.getSignalStrength().getLevel();
+                updateSignalBars();
+            }
+        } catch (SecurityException ignored) { }
+    }
+
+    private void stopSignalMonitoring() {
+        if (signalTelephonyManager != null && signalListener != null) {
+            try { signalTelephonyManager.listen(signalListener, PhoneStateListener.LISTEN_NONE); }
+            catch (SecurityException ignored) { }
+        }
+    }
+
+    private void updateSignalBars() {
+        TextView bars = findViewById(R.id.lock_signal);
+        if (bars == null) return;
+        String glyphs = "▂▄▆█";
+        SpannableString styled = new SpannableString(glyphs);
+        for (int i = 0; i < glyphs.length(); i++) {
+            int color = i < signalLevel ? android.graphics.Color.WHITE : 0xFF65758A;
+            styled.setSpan(new ForegroundColorSpan(color), i, i + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+        bars.setText(styled);
+        bars.setContentDescription("Уровень сигнала: " + signalLevel + " из 4");
+    }
+
+    @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQUEST_PHONE_STATE && grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) startSignalMonitoring();
+    }
+
     @Override protected void onResume() {
         super.onResume();
+        startSignalMonitoring();
         handler.post(clockRunnable);
     }
 
     @Override protected void onPause() {
         super.onPause();
         handler.removeCallbacks(clockRunnable);
+        stopSignalMonitoring();
     }
 
     @Override public boolean onKeyDown(int keyCode, KeyEvent event) {
