@@ -87,6 +87,7 @@ public class AppsActivity extends AppCompatActivity {
             longPressTriggered[0] = true;
             if (longAction != null) longAction.run();
         };
+        row.setOnTouchListener((v, event) -> true);
         row.setOnClickListener(v -> {
             if (longPressTriggered[0]) {
                 longPressTriggered[0] = false;
