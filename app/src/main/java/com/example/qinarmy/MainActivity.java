@@ -280,6 +280,7 @@ public class MainActivity extends AppCompatActivity {
         menuItems.add(new MenuItem("Заметки", R.drawable.ic_menu_zametki_120, MenuItem.Action.NOTES));
         menuItems.add(new MenuItem("Иное", R.drawable.ic_menu_inoe_120, MenuItem.Action.OTHER));
         menuItems.add(new MenuItem("Игры", R.drawable.ic_menu_inoe_120, MenuItem.Action.GAMES));
+        menuItems.add(new MenuItem("Таймер", R.drawable.ic_menu_chasy_120, MenuItem.Action.DMB_TIMER));
     }
 
     private void onMenuClick(MenuItem item) {
@@ -296,6 +297,7 @@ public class MainActivity extends AppCompatActivity {
             case NOTES: startActivity(new Intent(this, NotesActivity.class)); return;
             case OTHER: startActivity(new Intent(this, AppsActivity.class)); return;
             case GAMES: startActivity(new Intent(this, GamesActivity.class)); return;
+            case DMB_TIMER: startActivity(new Intent(this, DmbTimerActivity.class)); return;
         }
         if (i != null) { try { startActivity(i); } catch (Exception e) { Toast.makeText(this, "Не найдено", Toast.LENGTH_SHORT).show(); } }
         else Toast.makeText(this, "Приложение не найдено", Toast.LENGTH_SHORT).show();
