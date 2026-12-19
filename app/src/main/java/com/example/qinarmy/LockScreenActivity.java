@@ -74,7 +74,7 @@ public class LockScreenActivity extends AppCompatActivity {
     }
 
     @Override public boolean onKeyDown(int keyCode, KeyEvent event) {
-        if (keyCode == KeyEvent.KEYCODE_POUND || keyCode == KeyEvent.KEYCODE_NUMPAD2) {
+        if (keyCode == KeyEvent.KEYCODE_POUND) {
             if (event.getRepeatCount() == 0) event.startTracking();
             return true;
         }
@@ -82,7 +82,7 @@ public class LockScreenActivity extends AppCompatActivity {
     }
 
     @Override public boolean onKeyLongPress(int keyCode, KeyEvent event) {
-        if (keyCode == KeyEvent.KEYCODE_POUND || keyCode == KeyEvent.KEYCODE_NUMPAD2) {
+        if (keyCode == KeyEvent.KEYCODE_POUND) {
             unlock();
             return true;
         }
