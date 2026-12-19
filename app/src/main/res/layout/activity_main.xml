@@ -33,12 +33,14 @@
             android:textSize="12sp"
             android:layout_marginEnd="8dp" />
             
-        <!-- Используем стандартную иконку, которая есть в системе -->
-        <ImageView
-            android:id="@+id/img_signal"
-            android:layout_width="16dp"
-            android:layout_height="16dp"
-            android:src="@android:drawable/ic_menu_sort_by_size"
+        <TextView
+            android:id="@+id/txt_signal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="▂▄▆█"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp"
+            android:fontFamily="sans-serif"
             android:layout_marginEnd="8dp" />
             
         <TextView
