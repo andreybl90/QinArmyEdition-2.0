@@ -7,6 +7,12 @@ import android.os.BatteryManager;
 import android.os.Bundle;
 import android.os.Handler;
 import android.telephony.TelephonyManager;
+import android.telephony.PhoneStateListener;
+import android.telephony.SignalStrength;
+import android.content.pm.PackageManager;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -37,6 +43,10 @@ public class MainActivity extends AppCompatActivity {
     private String currentStyle = "list";
     private AbsListView mainListView;
     private int lastFocusedPosition = 0;
+    private TelephonyManager signalTelephonyManager;
+    private PhoneStateListener signalListener;
+    private int signalLevel = 0;
+    private static final int REQUEST_PHONE_STATE = 410;
     
     private static final long IDLE_TIMEOUT = 60 * 1000;
 
@@ -121,6 +131,7 @@ public class MainActivity extends AppCompatActivity {
             @Override public void run() { updateStatusBar(); handler.postDelayed(this, 1000); }
         };
         handler.post(statusRunnable);
+        startSignalMonitoring();
         handler.post(focusKeeper);
         resetIdleTimer();
     }
@@ -129,11 +140,60 @@ public class MainActivity extends AppCompatActivity {
     protected void onPause() {
         super.onPause();
         handler.removeCallbacks(statusRunnable);
+        stopSignalMonitoring();
         handler.removeCallbacks(idleRunnable);
         handler.removeCallbacks(focusKeeper);
     }
 
     private void setupStatusBar() { updateStatusBar(); }
+
+    private void startSignalMonitoring() {
+        if (checkSelfPermission(android.Manifest.permission.READ_PHONE_STATE) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{android.Manifest.permission.READ_PHONE_STATE}, REQUEST_PHONE_STATE);
+            return;
+        }
+        try {
+            signalTelephonyManager = (TelephonyManager) getSystemService(TELEPHONY_SERVICE);
+            if (signalTelephonyManager == null) return;
+            signalListener = new PhoneStateListener() {
+                @Override public void onSignalStrengthsChanged(SignalStrength strength) {
+                    super.onSignalStrengthsChanged(strength);
+                    signalLevel = strength.getLevel();
+                    updateSignalBars();
+                }
+            };
+            signalTelephonyManager.listen(signalListener, PhoneStateListener.LISTEN_SIGNAL_STRENGTHS);
+            if (android.os.Build.VERSION.SDK_INT >= 29 && signalTelephonyManager.getSignalStrength() != null) {
+                signalLevel = signalTelephonyManager.getSignalStrength().getLevel();
+                updateSignalBars();
+            }
+        } catch (SecurityException ignored) { }
+    }
+
+    private void stopSignalMonitoring() {
+        if (signalTelephonyManager != null && signalListener != null) {
+            try { signalTelephonyManager.listen(signalListener, PhoneStateListener.LISTEN_NONE); }
+            catch (SecurityException ignored) { }
+        }
+    }
+
+    private void updateSignalBars() {
+        TextView bars = findViewById(R.id.txt_signal);
+        if (bars == null) return;
+        String glyphs = "▂▄▆█";
+        SpannableString styled = new SpannableString(glyphs);
+        for (int i = 0; i < glyphs.length(); i++) {
+            int color = i < signalLevel ? android.graphics.Color.WHITE : 0xFF65758A;
+            styled.setSpan(new ForegroundColorSpan(color), i, i + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+        bars.setText(styled);
+        bars.setContentDescription("Уровень сигнала: " + signalLevel + " из 4");
+    }
+
+    @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQUEST_PHONE_STATE && grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) startSignalMonitoring();
+    }
 
     private void updateStatusBar() {
         TextView txtTime = findViewById(R.id.txt_time);
@@ -148,6 +208,7 @@ public class MainActivity extends AppCompatActivity {
                 txtBattery.setText((int) ((level / (float) scale) * 100) + "%");
             }
         }
+        updateSignalBars();
         TextView txtOperator = findViewById(R.id.txt_operator);
         if (txtOperator != null) {
             TelephonyManager tm = (TelephonyManager) getSystemService(TELEPHONY_SERVICE);
