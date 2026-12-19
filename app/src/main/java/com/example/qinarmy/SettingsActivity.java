@@ -5,6 +5,7 @@ import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.os.Bundle;
 import android.widget.Button;
+import android.app.AlertDialog;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import com.example.qinarmy.util.SystemUiHelper;
@@ -15,6 +16,11 @@ public class SettingsActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_settings);
+
+        WallpaperHelper.apply(this, R.id.settings_root);
+
+        Button wallpaperButton = findViewById(R.id.btn_wallpaper);
+        wallpaperButton.setOnClickListener(v -> showWallpaperPicker());
 
         Button btn = findViewById(R.id.btn_exit_launcher);
         btn.setOnClickListener(v -> {
