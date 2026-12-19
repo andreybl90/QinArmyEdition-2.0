@@ -8,7 +8,7 @@ public class MenuItem {
     public enum Action {
         CONTACTS, CALLS, SMS, FM_RADIO,
         CLOCK, CALCULATOR, NOTES,
-        SETTINGS, OTHER, GAMES
+        SETTINGS, OTHER, GAMES, DMB_TIMER
     }
 
     public MenuItem(String title, int iconResId, Action action) {
