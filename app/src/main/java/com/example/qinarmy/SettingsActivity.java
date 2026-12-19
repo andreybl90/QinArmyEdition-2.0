@@ -45,6 +45,25 @@ public class SettingsActivity extends AppCompatActivity {
         });
     }
 
+    private void showWallpaperPicker() {
+        int selected = WallpaperHelper.getSelected(this);
+        int checked = 0;
+        for (int i = 0; i < WallpaperHelper.RESOURCES.length; i++) {
+            if (WallpaperHelper.RESOURCES[i] == selected) { checked = i; break; }
+        }
+        new AlertDialog.Builder(this)
+            .setTitle("Выбрать обои")
+            .setSingleChoiceItems(WallpaperHelper.NAMES, checked, (dialog, which) -> {
+                getSharedPreferences("launcher_prefs", MODE_PRIVATE).edit()
+                    .putInt(WallpaperHelper.PREF_KEY, WallpaperHelper.RESOURCES[which]).apply();
+                WallpaperHelper.apply(this, R.id.settings_root);
+                dialog.dismiss();
+                Toast.makeText(this, "Обои изменены", Toast.LENGTH_SHORT).show();
+            })
+            .setNegativeButton("Отмена", null)
+            .show();
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
