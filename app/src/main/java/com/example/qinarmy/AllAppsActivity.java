@@ -25,6 +25,7 @@ public class AllAppsActivity extends AppCompatActivity {
         });
         ListView lv = findViewById(R.id.apps_list);
         lv.setAdapter(new AppListAdapter(this, apps));
+        lv.setOnTouchListener((v, event) -> true);
         lv.setOnItemClickListener((p, v, pos, id) -> {
             AppInfo app = (AppInfo) p.getItemAtPosition(pos);
             Intent launch = getPackageManager().getLaunchIntentForPackage(app.packageName);
