@@ -71,6 +71,7 @@ public class MainActivity extends AppCompatActivity {
             setContentView(R.layout.activity_main);
         }
 
+        WallpaperHelper.apply(this, R.id.main_root);
         buildMenu();
         
         if (currentStyle.equals("grid")) {
@@ -130,6 +131,7 @@ public class MainActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         SystemUiHelper.hideSystemBars(getWindow());
+        WallpaperHelper.apply(this, R.id.main_root);
         
         SharedPreferences prefs = getSharedPreferences("launcher_prefs", MODE_PRIVATE);
         String savedStyle = prefs.getString("style", "list");
@@ -289,7 +291,7 @@ public class MainActivity extends AppCompatActivity {
             case FM_RADIO: startActivity(new Intent(this, RadioActivity.class)); return;
             case CLOCK: i = new Intent(android.provider.AlarmClock.ACTION_SHOW_ALARMS); break;
             case CALCULATOR: i = findAppByKeywords("calc", "calculator"); break;
-            case SETTINGS: startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS)); return;
+            case SETTINGS: startActivity(new Intent(this, SettingsActivity.class)); return;
             case NOTES: startActivity(new Intent(this, NotesActivity.class)); return;
             case OTHER: startActivity(new Intent(this, AppsActivity.class)); return;
         }
