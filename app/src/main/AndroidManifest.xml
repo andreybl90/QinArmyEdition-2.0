@@ -56,5 +56,6 @@
         <activity android:name=".RadioActivity" android:exported="false" />
         <activity android:name=".NotesActivity" android:exported="false" />
         <activity android:name=".GamesActivity" android:exported="false" />
+        <activity android:name=".DmbTimerActivity" android:exported="false" />
     </application>
 </manifest>
