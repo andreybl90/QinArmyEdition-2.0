@@ -28,7 +28,8 @@ public class GamesActivity extends Activity {
         private final Paint p = new Paint(3);
         private final Handler handler = new Handler();
         private final Random random = new Random();
-        private final SharedPreferences prefs;\n        private final Activity hostActivity;
+        private final SharedPreferences prefs;
+        private final Activity hostActivity;
         private int game = 0; // 0 menu, 1 snake, 2 2048
         private int score = 0, bestSnake, best2048;
         private final List<int[]> snake = new ArrayList<>();
