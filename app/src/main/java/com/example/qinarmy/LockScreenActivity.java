@@ -5,6 +5,11 @@ import android.content.IntentFilter;
 import android.os.BatteryManager;
 import android.os.Bundle;
 import android.os.Handler;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
+import android.net.NetworkRequest;
+
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
@@ -29,6 +34,9 @@ public class LockScreenActivity extends AppCompatActivity {
     private TelephonyManager signalTelephonyManager;
     private PhoneStateListener signalListener;
     private int signalLevel = 0;
+    private ConnectivityManager vpnConnectivityManager;
+    private ConnectivityManager.NetworkCallback vpnCallback;
+    private boolean vpnActive = false;
     private static final int REQUEST_PHONE_STATE = 411;
 
     @Override
@@ -104,6 +112,44 @@ public class LockScreenActivity extends AppCompatActivity {
         }
     }
 
+    private void startVpnMonitoring() {
+        vpnConnectivityManager = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+        if (vpnConnectivityManager == null || vpnCallback != null) return;
+        vpnCallback = new ConnectivityManager.NetworkCallback() {
+            @Override public void onAvailable(Network network) { refreshVpnState(); }
+            @Override public void onLost(Network network) { refreshVpnState(); }
+            @Override public void onCapabilitiesChanged(Network network, NetworkCapabilities caps) { refreshVpnState(); }
+        };
+        try {
+            NetworkRequest request = new NetworkRequest.Builder()
+                    .addTransportType(NetworkCapabilities.TRANSPORT_VPN).build();
+            vpnConnectivityManager.registerNetworkCallback(request, vpnCallback);
+            refreshVpnState();
+        } catch (Exception ignored) { vpnCallback = null; }
+    }
+
+    private void refreshVpnState() {
+        boolean active = false;
+        if (vpnConnectivityManager != null) {
+            for (Network network : vpnConnectivityManager.getAllNetworks()) {
+                NetworkCapabilities caps = vpnConnectivityManager.getNetworkCapabilities(network);
+                if (caps != null && caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) { active = true; break; }
+            }
+        }
+        vpnActive = active;
+        runOnUiThread(() -> {
+            View dot = findViewById(R.id.lock_vpn_dot);
+            if (dot != null) dot.setVisibility(vpnActive ? View.VISIBLE : View.GONE);
+        });
+    }
+
+    private void stopVpnMonitoring() {
+        if (vpnConnectivityManager != null && vpnCallback != null) {
+            try { vpnConnectivityManager.unregisterNetworkCallback(vpnCallback); } catch (Exception ignored) { }
+        }
+        vpnCallback = null;
+    }
+
     private void updateSignalBars() {
         TextView bars = findViewById(R.id.lock_signal);
         if (bars == null) return;
@@ -125,6 +171,7 @@ public class LockScreenActivity extends AppCompatActivity {
     @Override protected void onResume() {
         super.onResume();
         startSignalMonitoring();
+        startVpnMonitoring();
         handler.post(clockRunnable);
     }
 
@@ -132,6 +179,7 @@ public class LockScreenActivity extends AppCompatActivity {
         super.onPause();
         handler.removeCallbacks(clockRunnable);
         stopSignalMonitoring();
+        stopVpnMonitoring();
     }
 
     @Override public boolean onKeyDown(int keyCode, KeyEvent event) {
