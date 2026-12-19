@@ -4,7 +4,6 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Handler;
-import android.view.MotionEvent;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.KeyEvent;
@@ -96,35 +95,25 @@ public class AppsActivity extends AppCompatActivity {
             action.run();
         });
         if (longAction != null) {
-            row.setOnTouchListener((v, event) -> {
-                if (event.getAction() == MotionEvent.ACTION_DOWN) {
-                    longPressTriggered[0] = false;
-                    longPressHandler.removeCallbacks(longPressTask);
-                    longPressHandler.postDelayed(longPressTask, 3000);
-                } else if (event.getAction() == MotionEvent.ACTION_UP) {
-                    longPressHandler.removeCallbacks(longPressTask);
-                } else if (event.getAction() == MotionEvent.ACTION_CANCEL) {
-                    longPressHandler.removeCallbacks(longPressTask);
-                    longPressTriggered[0] = false;
-                }
-                return false;
-            });
             final boolean[] keyLongTriggered = {false};
+            final Runnable keyLongPressTask = () -> {
+                keyLongTriggered[0] = true;
+                longAction.run();
+            };
             row.setOnKeyListener((v, keyCode, event) -> {
-                if (keyCode != KeyEvent.KEYCODE_DPAD_CENTER && keyCode != KeyEvent.KEYCODE_ENTER && keyCode != KeyEvent.KEYCODE_NUMPAD_ENTER) {
+                if (keyCode != KeyEvent.KEYCODE_DPAD_CENTER
+                        && keyCode != KeyEvent.KEYCODE_ENTER
+                        && keyCode != KeyEvent.KEYCODE_NUMPAD_ENTER) {
                     return false;
                 }
                 if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
                     keyLongTriggered[0] = false;
-                    longPressHandler.removeCallbacks(longPressTask);
-                    longPressHandler.postDelayed(() -> {
-                        keyLongTriggered[0] = true;
-                        longAction.run();
-                    }, 3000);
+                    longPressHandler.removeCallbacks(keyLongPressTask);
+                    longPressHandler.postDelayed(keyLongPressTask, 3000);
                     return true;
                 }
                 if (event.getAction() == KeyEvent.ACTION_UP) {
-                    longPressHandler.removeCallbacksAndMessages(null);
+                    longPressHandler.removeCallbacks(keyLongPressTask);
                     if (!keyLongTriggered[0]) action.run();
                     return true;
                 }
